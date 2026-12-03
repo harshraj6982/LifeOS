@@ -1,7 +1,9 @@
 "use client";
 
+import { WorkspaceHeader } from "@/components/workspace-header";
+
 import { useEffect, useMemo, useState } from "react";
-import { Database, WifiOff, Wifi } from "lucide-react";
+import { Activity, Database, WifiOff, Wifi } from "lucide-react";
 import { api } from "@/lib/api";
 import { orderEvents } from "@/lib/event-order";
 import { useEventStream } from "@/lib/use-event-stream";
@@ -34,10 +36,10 @@ export function LiveExecutionView() {
   const disconnected = objectiveId !== "" && state === "disconnected";
 
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-semibold">Live Execution</h1>
+    <section className="workspace-page">
+      <WorkspaceHeader icon={Activity} title="Live execution" description="Follow task updates as your plan runs." />
 
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="surface workspace-panel flex flex-wrap items-center gap-4">
         <label className="flex items-center gap-2 text-sm">
           <span>Objective</span>
           <select
@@ -83,13 +85,13 @@ export function LiveExecutionView() {
       )}
 
       {ordered.length === 0 ? (
-        <p className="text-sm text-gray-600">
+        <p className="empty-panel text-sm text-muted-foreground">
           {objectiveId ? "No events yet." : "Select an objective to watch its activity."}
         </p>
       ) : (
-        <ol className="divide-y rounded border" aria-label="Execution events">
+        <ol className="surface divide-y" aria-label="Execution events">
           {ordered.map((e) => (
-            <li key={e.id} className="flex flex-wrap items-baseline gap-3 p-2 text-sm">
+            <li key={e.id} className="flex flex-wrap items-baseline gap-3 p-4 text-sm">
               <time dateTime={e.occurred_at} className="font-mono text-xs">
                 {new Date(e.occurred_at).toLocaleTimeString()}
               </time>

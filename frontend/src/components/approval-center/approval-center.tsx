@@ -1,5 +1,8 @@
 "use client";
 
+import { WorkspaceHeader } from "@/components/workspace-header";
+import { ShieldCheck } from "lucide-react";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import {
@@ -134,9 +137,8 @@ export function ApprovalCenter() {
   const detail = selected ? approvalDetailFields(selected, task) : null;
 
   return (
-    <div className="space-y-6 p-4">
-      <header className="flex items-center gap-3">
-        <h1 className="text-xl font-semibold">Approval Center</h1>
+    <div className="workspace-page">
+      <WorkspaceHeader icon={ShieldCheck} title="Approvals" description="Review the actions that need your permission.">
         <span
           role="status"
           aria-live="polite"
@@ -150,11 +152,11 @@ export function ApprovalCenter() {
             Dismiss
           </Button>
         )}
-      </header>
+      </WorkspaceHeader>
       {error && <p role="alert">{error}</p>}
       <div className="grid gap-6 md:grid-cols-2">
         <div className="space-y-6">
-          <section aria-labelledby="pending-h">
+          <section className="surface workspace-panel" aria-labelledby="pending-h">
             <h2 id="pending-h" className="mb-2 font-medium">Pending</h2>
             {pending.length === 0 ? (
               <p className="text-sm text-muted-foreground">No pending approvals.</p>
@@ -166,7 +168,7 @@ export function ApprovalCenter() {
               </ul>
             )}
           </section>
-          <section aria-labelledby="decided-h">
+          <section className="surface workspace-panel" aria-labelledby="decided-h">
             <h2 id="decided-h" className="mb-2 font-medium">Decided</h2>
             {decided.length === 0 ? (
               <p className="text-sm text-muted-foreground">No decided approvals.</p>
@@ -179,7 +181,7 @@ export function ApprovalCenter() {
             )}
           </section>
         </div>
-        <section aria-labelledby="detail-h" className="rounded-lg border p-3">
+        <section aria-labelledby="detail-h" className="surface workspace-panel self-start">
           <h2 id="detail-h" className="mb-2 font-medium">Details</h2>
           {notice && <p role="alert" className="mb-2 text-sm">{notice}</p>}
           {!selected || !detail ? (

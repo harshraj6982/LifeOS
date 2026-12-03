@@ -1,5 +1,8 @@
 "use client";
 
+import { WorkspaceHeader } from "@/components/workspace-header";
+import { History } from "lucide-react";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -44,7 +47,7 @@ function PastObjectives() {
   }, [load]);
 
   return (
-    <section aria-labelledby="past-objectives">
+    <section className="surface workspace-panel overflow-auto" aria-labelledby="past-objectives">
       <h2 id="past-objectives" className="text-lg font-semibold">
         Past Objectives
       </h2>
@@ -141,20 +144,20 @@ function Preferences() {
 
   const input = "rounded-md border bg-background px-2 py-1 text-sm";
   return (
-    <section aria-labelledby="preferences">
+    <section className="surface workspace-panel" aria-labelledby="preferences">
       <h2 id="preferences" className="text-lg font-semibold">
         Preferences
       </h2>
       {prefs === null && !error ? <p className="mt-2 text-sm text-muted-foreground">Loading…</p> : null}
       {prefs ? (
-        <form onSubmit={save} className="mt-2 space-y-3">
+        <form onSubmit={save} className="mt-4 max-w-lg space-y-4">
           <div className="flex flex-col gap-1">
             <label htmlFor="pref-tz" className="text-sm">
               Time zone
             </label>
             <input id="pref-tz" className={input} value={timeZone} onChange={(e) => setTimeZone(e.target.value)} />
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <div className="flex flex-col gap-1">
               <label htmlFor="pref-start" className="text-sm">
                 Working hours start
@@ -193,8 +196,8 @@ function Preferences() {
 
 export function MemoryHistoryView() {
   return (
-    <div className="space-y-8">
-      <h1 className="text-2xl font-semibold">Memory and History</h1>
+    <div className="workspace-page">
+      <WorkspaceHeader icon={History} title="History" description="Revisit past objectives and manage your workspace preferences." />
       <PastObjectives />
       <Preferences />
     </div>

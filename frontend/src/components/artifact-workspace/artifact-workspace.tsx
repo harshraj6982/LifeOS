@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Copy, Download } from "lucide-react";
+import { WorkspaceHeader } from "@/components/workspace-header";
+import { Check, Copy, Download, FolderOpen } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArtifactContent } from "@/components/artifact-workspace/artifact-content";
 import { VerificationBadge } from "@/components/artifact-workspace/verification-badge";
@@ -109,9 +110,8 @@ export function ArtifactWorkspace() {
   }, [selected, verification]);
 
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Artifact Workspace</h1>
+    <section className="workspace-page">
+      <WorkspaceHeader icon={FolderOpen} title="Artifacts" description="Read, verify, and export the documents your tasks produce.">
         <label className="flex items-center gap-2 text-sm">
           Type
           <select
@@ -127,7 +127,7 @@ export function ArtifactWorkspace() {
             ))}
           </select>
         </label>
-      </div>
+      </WorkspaceHeader>
 
       {error ? (
         <p role="alert" className="text-sm text-red-700">
@@ -136,11 +136,11 @@ export function ArtifactWorkspace() {
       ) : null}
       {loading ? <p className="text-sm text-muted-foreground">Loading artifacts…</p> : null}
       {!loading && !error && groups.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No artifacts to show.</p>
+        <p className="empty-panel text-sm text-muted-foreground">No artifacts match this view.</p>
       ) : null}
 
-      <div className="grid gap-6 md:grid-cols-[18rem_1fr]">
-        <nav aria-label="Artifacts" className="space-y-4">
+      {groups.length > 0 && <div className="grid gap-5 lg:grid-cols-[minmax(12rem,1fr)_minmax(0,2fr)]">
+        <nav aria-label="Artifacts" className="surface workspace-panel space-y-4">
           {groups.map((g) => (
             <div key={g.objectiveId}>
               <h2 className="mb-1 text-sm font-semibold">{g.objectiveText}</h2>
@@ -167,7 +167,7 @@ export function ArtifactWorkspace() {
           ))}
         </nav>
 
-        <article aria-live="polite">
+        <article className="surface workspace-panel" aria-live="polite">
           {selected ? (
             <div className="space-y-4">
               <header className="space-y-2">
@@ -199,7 +199,7 @@ export function ArtifactWorkspace() {
             <p className="text-sm text-muted-foreground">Select an artifact to read it.</p>
           )}
         </article>
-      </div>
+      </div>}
     </section>
   );
 }

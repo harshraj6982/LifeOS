@@ -1,5 +1,8 @@
 "use client";
 
+import { WorkspaceHeader } from "@/components/workspace-header";
+import { Waypoints } from "lucide-react";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -19,7 +22,7 @@ const POLL_MS = 2000;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-2 rounded-lg border p-4">
+    <section className="surface workspace-panel space-y-3">
       <h2 className="text-lg font-semibold">{title}</h2>
       {children}
     </section>
@@ -105,16 +108,14 @@ export function ObjectiveWorkspace({
   if (!plan || !objective) return <p className="text-muted-foreground">Loading…</p>;
 
   return (
-    <div className="space-y-4">
-      <header>
-        <h1 className="text-2xl font-semibold">Objective Workspace</h1>
-        <p className="text-sm text-muted-foreground">{plan.objective_statement || objective.text}</p>
+    <div className="workspace-page">
+      <WorkspaceHeader icon={Waypoints} title="Objective workspace" description={plan.objective_statement || objective.text}>
         <p className="text-xs text-muted-foreground">
           Plan version {plan.version}
           {readOnly ? " · read-only" : ""}
           {!connected ? " · live updates disconnected" : ""}
         </p>
-      </header>
+      </WorkspaceHeader>
 
       {!readOnly ? (
         <Section title="Plan">

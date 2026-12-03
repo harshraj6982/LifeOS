@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, BriefcaseBusiness, ChevronRight, CircleCheck, CirclePause, FileStack, Focus, ListChecks, Orbit, PenLine, ShieldCheck, Sparkles, Telescope } from "lucide-react";
 import { api } from "@/lib/api";
 import { objectiveHref } from "@/lib/navigation";
 import {
@@ -25,6 +26,7 @@ function errMsg(e: unknown): string {
 
 export function CommandCenter() {
   const router = useRouter();
+  const input = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -84,111 +86,112 @@ export function CommandCenter() {
     }
   }
 
+  function useExample() {
+    setText("I'm attending a job interview next Thursday. Help me prepare everything.");
+    setInputError(null);
+    input.current?.focus();
+  }
+
   return (
-    <section className="space-y-8">
-      <h1 className="text-2xl font-semibold">Command Center</h1>
-
-      <form onSubmit={onSubmit} className="space-y-2" noValidate>
-        <label htmlFor="objective-text" className="block text-sm font-medium">
-          New Objective
-        </label>
-        <textarea
-          id="objective-text"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={3}
-          aria-invalid={inputError ? true : undefined}
-          aria-describedby={inputError ? "objective-error" : undefined}
-          placeholder="Describe what you want to achieve"
-          className="w-full rounded-md border bg-background p-2 text-sm"
-        />
-        {inputError ? (
-          <p id="objective-error" role="alert" className="text-sm text-red-600">
-            {inputError}
-          </p>
-        ) : null}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground disabled:opacity-50"
-        >
-          {submitting ? "Submitting…" : "Submit Objective"}
-        </button>
-      </form>
-
-      <div className="grid gap-4 sm:grid-cols-2" aria-label="Attention counts">
-        <Link
-          href="/approvals"
-          className="rounded-md border p-4 hover:bg-muted"
-          data-testid="pending-approvals"
-        >
-          <div className="text-3xl font-semibold">{dashboard?.pending_approval_count ?? "–"}</div>
-          <div className="text-sm text-muted-foreground">Pending approvals</div>
-        </Link>
-        <div className="rounded-md border p-4" data-testid="blocked-tasks">
-          <div className="text-3xl font-semibold">{dashboard?.blocked_task_count ?? "–"}</div>
-          <div className="text-sm text-muted-foreground">Blocked tasks</div>
+    <div className="command-center">
+      <header className="atlas-banner">
+        <div className="banner-copy">
+          <Sparkles className="banner-stars" size={24} strokeWidth={1.25} aria-hidden="true" />
+          <h1>Command center</h1>
+          <p>Turn a goal into a plan you can review, run, and verify.</p>
         </div>
+      </header>
+
+      <div className="command-grid">
+        <section className="surface composer">
+          <h2 className="section-title"><span className="title-icon violet"><PenLine /></span>New objective</h2>
+          <form onSubmit={onSubmit} noValidate>
+            <label className="sr-only" htmlFor="objective-text">Describe your objective</label>
+            <textarea id="objective-text" ref={input} value={text} onChange={(e) => setText(e.target.value)}
+              rows={2} aria-invalid={inputError ? true : undefined}
+              aria-describedby={inputError ? "objective-error" : undefined}
+              placeholder="What would you like to achieve?" />
+            {inputError && <p id="objective-error" role="alert" className="form-error">{inputError}</p>}
+            <div className="composer-actions">
+              <button type="button" className="example-button" onClick={useExample} disabled={submitting}>
+                <BriefcaseBusiness size={14} aria-hidden="true" /> Try interview prep
+              </button>
+              <button type="submit" className="primary-action" disabled={submitting}>
+                {submitting ? "Creating…" : "Create objective"}<ArrowRight size={15} aria-hidden="true" />
+              </button>
+            </div>
+          </form>
+        </section>
+        <section className="surface attention" aria-label="Attention counts">
+          <h2 className="section-title"><span className="title-icon amber"><Focus /></span>Needs attention</h2>
+          <Link href="/approvals" className="attention-row" data-testid="pending-approvals">
+            <ShieldCheck size={18} aria-hidden="true" /><span>Pending approvals</span>
+            <strong>{dashboard?.pending_approval_count ?? "–"}</strong><ChevronRight size={14} aria-hidden="true" />
+          </Link>
+          <div className="attention-row" data-testid="blocked-tasks">
+            <CirclePause size={18} aria-hidden="true" /><span>Blocked tasks</span><strong>{dashboard?.blocked_task_count ?? "–"}</strong>
+          </div>
+        </section>
       </div>
 
-      <div>
-        <h2 className="mb-2 text-lg font-semibold">Objectives</h2>
+      <section className="objectives-section">
+        <div className="section-heading">
+          <h2>Your objectives</h2>
+          <Link href="/history" className="text-link">View history <ArrowUpRight size={15} aria-hidden="true" /></Link>
+        </div>
         {loadError ? (
-          <p role="alert" className="text-sm text-red-600">
-            {loadError}
-          </p>
+          <div className="empty-panel" role="alert">
+            <span className="empty-icon"><Orbit aria-hidden="true" /></span>
+            <div><h3>Workspace unavailable</h3><p>{loadError}</p></div>
+            <button className="text-link ml-auto" onClick={() => void load()}>Retry</button>
+          </div>
         ) : loading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <div className="empty-panel" role="status">Loading objectives…</div>
         ) : rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No Objectives yet.</p>
+          <div className="empty-panel">
+            <span className="empty-icon"><Telescope aria-hidden="true" /></span>
+            <div><h3>No objectives yet</h3><p>Create your first objective above to start building a plan.</p></div>
+          </div>
         ) : (
-          <ul className="divide-y rounded-md border">
+          <ul className="objective-list surface">
             {rows.map(({ objective, progress }) => (
               <li key={objective.id}>
-                <Link
-                  href={objectiveHref(objective.id)}
-                  className="flex items-center justify-between gap-4 p-3 hover:bg-muted"
-                >
-                  <span className="font-medium">{objectiveTitle(objective)}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {progress ? formatProgress(progress) : "Progress unavailable"}
-                  </span>
+                <Link href={objectiveHref(objective.id)} className="objective-row">
+                  <span className="title-icon violet"><ListChecks /></span>
+                  <div><h3>{objectiveTitle(objective)}</h3><p>{progress ? formatProgress(progress) : "Progress unavailable"}</p></div>
+                  <ArrowUpRight size={17} className="ml-auto shrink-0" aria-hidden="true" />
                 </Link>
               </li>
             ))}
           </ul>
         )}
-      </div>
+      </section>
 
-      {dashboard ? (
-        <div data-testid="dashboard-summary">
-          <h2 className="mb-2 text-lg font-semibold">Summary</h2>
-          <dl className="grid gap-4 sm:grid-cols-3">
-            <Stat label="Completed Tasks" value={dashboard.completed_task_count} />
-            <Stat label="Artifacts" value={dashboard.artifact_count} />
-            <Stat label="Verification records" value={dashboard.verification_record_count} />
+      {dashboard && (
+        <section data-testid="dashboard-summary" className="summary-section">
+          <div className="section-heading"><h2>Workspace totals</h2></div>
+          <dl className="stats-grid">
+            {[
+              { label: "Completed tasks", value: dashboard.completed_task_count, icon: CircleCheck, color: "mint" },
+              { label: "Artifacts", value: dashboard.artifact_count, icon: FileStack, color: "violet" },
+              { label: "Verification records", value: dashboard.verification_record_count, icon: BadgeCheck, color: "blue" },
+            ].map(({ label, value, icon: Icon, color }) => (
+              <div className="stat surface" key={label}>
+                <span className={`title-icon ${color}`}><Icon aria-hidden="true" /></span>
+                <dt>{label}</dt><dd>{value}</dd>
+              </div>
+            ))}
           </dl>
-          {dashboard.resolved_blockers.length > 0 ? (
-            <div className="mt-4">
-              <h3 className="text-sm font-medium">Resolved blockers</h3>
+          {dashboard.resolved_blockers.length > 0 && (
+            <div className="surface resolved-blockers">
+              <h3>Resolved blockers</h3>
               <ul className="list-disc pl-5 text-sm text-muted-foreground">
-                {dashboard.resolved_blockers.map((b) => (
-                  <li key={b.id}>{b.missing_information}</li>
-                ))}
+                {dashboard.resolved_blockers.map((b) => <li key={b.id}>{b.missing_information}</li>)}
               </ul>
             </div>
-          ) : null}
-        </div>
-      ) : null}
-    </section>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-md border p-4">
-      <dd className="text-2xl font-semibold">{value}</dd>
-      <dt className="text-sm text-muted-foreground">{label}</dt>
+          )}
+        </section>
+      )}
     </div>
   );
 }
