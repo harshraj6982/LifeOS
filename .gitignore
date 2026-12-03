@@ -1,0 +1,18 @@
+# Secrets / local env (templates are committed)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.hypothesis/
+
+# Node
+node_modules/
+.next/
+
+.DS_Store

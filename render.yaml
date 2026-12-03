@@ -1,0 +1,50 @@
+# Render Blueprint: frontend + backend + managed Postgres, all served over HTTPS
+# (Render terminates TLS on *.onrender.com). No secret values live in this file;
+# `sync: false` entries are entered in the Render dashboard.
+# Service names/URLs below assume the defaults; adjust if Render appends a suffix.
+databases:
+  - name: lifeos-db
+    plan: free
+    databaseName: lifeos
+    user: lifeos_owner
+
+services:
+  - type: web
+    name: lifeos-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: LIFEOS_ENVIRONMENT
+        value: production
+      # Public URL runs the demo scenario with Fallback_Data, no Google account needed.
+      - key: LIFEOS_DEMO_MODE_DEFAULT
+        value: "true"
+      - key: LIFEOS_DATABASE_URL
+        fromDatabase:
+          name: lifeos-db
+          property: connectionString
+      - key: LIFEOS_FRONTEND_ORIGIN
+        value: https://lifeos-frontend.onrender.com
+      # Fernet key, see docs/DEPLOY.md for the generation command.
+      - key: LIFEOS_TOKEN_ENCRYPTION_KEY
+        sync: false
+      # Optional: leave unset to stay fully in Demo_Mode.
+      - key: LIFEOS_LLM_API_KEY
+        sync: false
+      - key: LIFEOS_WEB_SEARCH_API_KEY
+        sync: false
+      - key: LIFEOS_GOOGLE_CLIENT_ID
+        sync: false
+      - key: LIFEOS_GOOGLE_CLIENT_SECRET
+        sync: false
+
+  - type: web
+    name: lifeos-frontend
+    runtime: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    envVars:
+      - key: NEXT_PUBLIC_API_BASE_URL
+        value: https://lifeos-backend.onrender.com
