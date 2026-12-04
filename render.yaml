@@ -1,7 +1,7 @@
 # Render Blueprint: frontend + backend + managed Postgres, all served over HTTPS
 # (Render terminates TLS on *.onrender.com). No secret values live in this file;
 # `sync: false` entries are entered in the Render dashboard.
-# Service names/URLs below assume the defaults; adjust if Render appends a suffix.
+# Set the allowed frontend origin to the deployed site's exact public URL.
 databases:
   - name: lifeos-db
     plan: free
@@ -26,7 +26,7 @@ services:
           name: lifeos-db
           property: connectionString
       - key: LIFEOS_FRONTEND_ORIGIN
-        value: https://lifeos-frontend.onrender.com
+        value: https://lifeos-frontend-w786.onrender.com
       # Fernet key, see docs/DEPLOY.md for the generation command.
       - key: LIFEOS_TOKEN_ENCRYPTION_KEY
         sync: false
@@ -47,4 +47,7 @@ services:
     dockerContext: ./frontend
     envVars:
       - key: NEXT_PUBLIC_API_BASE_URL
-        value: https://lifeos-backend.onrender.com
+        fromService:
+          type: web
+          name: lifeos-backend
+          envVarKey: RENDER_EXTERNAL_URL
