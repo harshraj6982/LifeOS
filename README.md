@@ -176,7 +176,7 @@ docker build -t lifeos-frontend ./frontend \
   --build-arg NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 ```
 
-The frontend URL is inlined at build time, so rebuild the image if the backend URL changes.
+The frontend URL is inlined at the build time, so rebuild the image if the backend URL changes.
 
 ## Deployment
 
